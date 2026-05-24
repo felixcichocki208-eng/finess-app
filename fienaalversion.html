@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Pro Liquid - Ultimate Edition</title>
+    <style>
+        :root {
+            var(--vivid-red): #ff3b30; var(--vivid-green): #34c759; var(--vivid-blue): #007aff; var(--vivid-orange): #ff9500;
+            --theme-pink: #ff007f; --theme-cyan: #00e5ff; --theme-purple: #b400ff;
+            --bg-base: #090a0f; --glass-bg: rgba(255, 255, 255, 0.04); --glass-border: rgba(255, 255, 255, 0.08);
+            --vivid-red: #ff3b30; --vivid-green: #34c759; --vivid-blue: #007aff; --vivid-orange: #ff9500;
+        }
+
+        body { 
+            background: var(--bg-base); color: white; margin: 0; 
+            font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 300; display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+            -webkit-font-smoothing: antialiased; overflow-x: hidden;
+            -webkit-user-select: none; user-select: none; /* Zapobiega zaznaczaniu tekstu przy długim przytrzymaniu */
+        }
+
+        h2, h3, .bold-text { font-weight: 500; }
+        .glow-1 { position: fixed; top: -50px; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,0,127,0.06) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 0; }
+        .glow-2 { position: fixed; bottom: 100px; right: -100px; width: 450px; height: 450px; background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 0; }
+        .content { width: 100%; max-width: 410px; padding: 20px; box-sizing: border-box; padding-bottom: 140px; position: relative; z-index: 10; }
+        h2 { font-size: 26px; margin-bottom: 20px; letter-spacing: 0.5px; }
+
+        .glass { background: var(--glass-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .glass-interactive:active { transform: scale(0.97); transition: all 0.1s; }
+
+        .rings-container { position: relative; width: 230px; height: 230px; margin: 10px auto 30px auto; }
+        svg.rings-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        circle { fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease-out; }
+        .ring-icon { position: absolute; left: 108px; width: 14px; height: 14px; fill: white; }
+        .icon-red { top: 13px; } .icon-green { top: 34px; } .icon-blue { top: 55px; }
+
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .square-tile { height: 110px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+        .tall-tile { grid-column: 2; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid var(--vivid-red); cursor: pointer; }
+        .horizontal-tile { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--vivid-orange); cursor: pointer; margin-bottom: 20px; }
+        .tile-title { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; margin:0;}
+        .tile-value { font-size: 26px; font-weight: 500; margin: 5px 0; }
+        .tile-desc { font-size: 11px; color: rgba(255,255,255,0.5); margin: 0; }
+
+        .vertical-list { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; }
+        .day-card { width: 100%; height: 90px; padding: 0 25px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden; }
+        .day-title { font-size: 20px; font-weight: 500; }
+        .day-arrow { font-size: 24px; opacity: 0.5; transition: 0.3s; }
+        .day-card:nth-child(3n+1) { border-left: 4px solid var(--theme-pink); } .day-card:nth-child(3n+2) { border-left: 4px solid var(--theme-cyan); } .day-card:nth-child(3n+3) { border-left: 4px solid var(--theme-purple); }
+
+        .sub-window { position: fixed; top: 0; left: 100%; width: 100%; height: 100%; background: transparent; z-index: 50; box-sizing: border-box; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; justify-content: center; }
+        .sub-window.window-open { transform: translateX(-100%); }
+        .window-bg { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(9, 10, 15, 0.75); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); z-index: -1; }
+        .window-content { width: 100%; max-width: 410px; padding: 20px; padding-bottom: 140px; display: flex; flex-direction: column; position: relative; height: 100%; overflow-y: auto; }
+        .window-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-top: 10px; }
+        .btn-back { background: transparent; border: none; color: white; font-size: 16px; font-weight: 300; cursor: pointer; padding: 5px 0; display: flex; align-items: center; gap: 5px; opacity: 0.8; transition: 0.2s; }
+        
+        .option-card { padding: 25px; margin-bottom: 15px; cursor: pointer; }
+        .option-title { font-size: 18px; font-weight: 500; display: block; margin-bottom: 5px; }
+
+        .input-custom { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; padding: 15px; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 300; outline: none; transition: 0.3s; box-sizing: border-box; margin-bottom: 10px; }
+        .btn-action { color: white; border: none; border-radius: 16px; padding: 15px; font-size: 16px; font-weight: 500; cursor: pointer; transition: 0.2s; width: 100%; }
+        .btn-action:active { transform: scale(0.97); }
+        
+        .btn-reset { background: rgba(255, 59, 48, 0.2); color: var(--vivid-red); border: 1px solid rgba(255, 59, 48, 0.4); margin-top: 20px; }
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; }
+        .task-item { display: flex; align-items: center; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid var(--glass-border); }
+        .task-text { flex: 1; font-size: 15px; }
+        .task-meta { font-size: 13px; opacity: 0.6; }
+        .btn-delete { background: transparent; border: none; color: rgba(255,255,255,0.3); font-size: 20px; cursor: pointer; padding: 5px; margin-left: 10px; }
+
+        .tab-bar { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(120, 120, 128, 0.15); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); padding: 8px; border-radius: 50px; display: flex; gap: 5px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.6); z-index: 9999; width: max-content; }
+        .tab { padding: 12px 24px; border-radius: 40px; cursor: pointer; color: rgba(255,255,255,0.6); font-weight: 500; font-size: 14px; letter-spacing: 0.5px; transition: all 0.3s ease; }
+        .tab.active { background: rgba(255,255,255,0.2); color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+
+        .view { display: none; animation: fadeIn 0.4s ease; } .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .stat-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid var(--glass-border); }
+        .stat-row:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+
+    <div class="content">
+        <div id="trening" class="view active">
+            <h2 class="bold-text">Dzisiaj</h2>
+            <p style="font-size: 12px; color: rgba(255,255,255,0.4); margin-top: -15px; margin-bottom: 15px;">Przytrzymaj kafelek, aby edytować limity</p>
+            
+            <div class="rings-container">
+                <svg class="rings-svg">
+                    <circle cx="115" cy="115" r="95" stroke="rgba(255, 59, 48, 0.15)" stroke-width="16" />
+                    <circle cx="115" cy="115" r="74" stroke="rgba(52, 199, 89, 0.15)" stroke-width="16" />
+                    <circle cx="115" cy="115" r="53" stroke="rgba(0, 122, 255, 0.15)" stroke-width="16" />
+                    
+                    <circle id="ring-activity" cx="115" cy="115" r="95" stroke="var(--vivid-red)" stroke-width="16" stroke-dasharray="596" stroke-dashoffset="596" />
+                    <circle id="ring-steps" cx="115" cy="115" r="74" stroke="var(--vivid-green)" stroke-width="16" stroke-dasharray="464" stroke-dashoffset="464" />
+                    <circle id="ring-water" cx="115" cy="115" r="53" stroke="var(--vivid-blue)" stroke-width="16" stroke-dasharray="333" stroke-dashoffset="333" />
+                </svg>
+                <svg class="ring-icon icon-red" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="white"/></svg>
+                <svg class="ring-icon icon-green" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" fill="white"/></svg>
+                <svg class="ring-icon icon-blue" viewBox="0 0 24 24"><path d="M12 2c0 0-2 4.5-2 7.5 0 2.5 2 4.5 2 4.5s2-2 2-4.5C14 6.5 12 2 12 2z" fill="white"/></svg>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="left-column" style="display:flex; flex-direction:column; gap:15px;">
+                    <div id="tile-steps" class="glass glass-interactive square-tile" style="border-top: 3px solid var(--vivid-green);">
+                        <p class="tile-title" style="color: var(--vivid-green);">Kroki</p>
+                        <h3 class="tile-value" id="dash-steps">0</h3>
+                        <p class="tile-desc" id="desc-steps">Cel: 10000</p>
+                    </div>
+                    <div id="tile-water" class="glass glass-interactive square-tile" style="border-top: 3px solid var(--vivid-blue);">
+                        <p class="tile-title" style="color: var(--vivid-blue);">Woda</p>
+                        <h3 class="tile-value" id="dash-water">0 L</h3>
+                        <p class="tile-desc" id="desc-water">Cel: 2.5 L (Kliknij +)</p>
+                    </div>
+                </div>
+                <div id="tile-activity" class="glass glass-interactive tall-tile">
+                    <div>
+                        <p class="tile-title" style="color: var(--vivid-red);">Aktywność</p>
+                        <h3 class="tile-value" id="dash-activity">0 min</h3>
+                    </div>
+                    <p class="tile-desc" id="desc-activity">Cel: 60 min</p>
+                </div>
+            </div>
+
+            <div id="tile-calories" class="glass glass-interactive horizontal-tile">
+                <div>
+                    <p class="tile-title" style="color: var(--vivid-orange);">Bilans Kalorii</p>
+                    <p class="tile-desc" id="desc-calories" style="margin-top: 4px;">Cel: 2000 kcal</p>
+                </div>
+                <h3 class="tile-value" style="margin: 0;"><span id="dash-burned" style="color:var(--vivid-orange);">0</span> / <span id="dash-eaten" style="font-size:18px; color:rgba(255,255,255,0.6);">0</span></h3>
+            </div>
+        </div>
+
+        <div id="plan" class="view">
+            <h2 class="bold-text">Harmonogram</h2>
+            <div class="vertical-list" id="days-list"></div>
+        </div>
+
+        <div id="raport" class="view">
+            <h2 class="bold-text">Podsumowanie</h2>
+            <div class="glass" style="padding: 20px; margin-top: 15px;">
+                <div class="stat-row"><span>Cel kroków:</span> <b id="rap-cel-kroki" style="color:var(--vivid-green);">0</b></div>
+                <div class="stat-row"><span>Kroki (łącznie):</span> <b id="rap-steps" style="color:var(--vivid-green);">0</b></div>
+                <div class="stat-row"><span>Spalone kalorie:</span> <b id="rap-burned" style="color:var(--vivid-orange);">0 kcal</b></div>
+                <div class="stat-row"><span>Zjedzone kalorie:</span> <b id="rap-eaten" style="color:var(--theme-cyan);">0 kcal</b></div>
+                <div class="stat-row"><span>Wypita woda:</span> <b id="rap-water" style="color:var(--vivid-blue);">0 L</b></div>
+            </div>
+            <button class="btn-action btn-reset" onclick="resetToday()">Resetuj wyniki (Wyzeruj)</button>
+        </div>
+    </div>
+
+    <div id="window-options" class="sub-window">
+        <div class="window-bg"></div>
+        <div class="window-content">
+            <div class="window-header">
+                <button class="btn-back" onclick="closeWindow('window-options')">◁ Wróć</button>
+                <span id="selected-day-title" style="font-size: 18px; font-weight: 500;">Dzień</span>
+                <span style="width: 60px;"></span>
+            </div>
+            
+            <div class="glass glass-interactive option-card" onclick="openModule('trening')" style="border-left: 4px solid var(--theme-pink);">
+                <span class="option-title" style="color: var(--theme-pink);">Plan Treningowy</span>
+                <span style="color: rgba(255,255,255,0.6); font-size: 14px;">Zarządzaj aktywnością</span>
+            </div>
+            
+            <div class="glass glass-interactive option-card" onclick="openModule('dieta')" style="border-left: 4px solid var(--theme-cyan);">
+                <span class="option-title" style="color: var(--theme-cyan);">Plan Żywieniowy</span>
+                <span style="color: rgba(255,255,255,0.6); font-size: 14px;">Kontroluj posiłki</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="window-editor" class="sub-window" style="z-index: 60;">
+        <div class="window-bg"></div>
+        <div class="window-content">
+            <div class="window-header">
+                <button class="btn-back" onclick="closeWindow('window-editor')">◁ Opcje</button>
+            </div>
+            
+            <h2 id="module-title" style="margin-top: 0; margin-bottom: 20px;">Zadania</h2>
+            
+            <div class="glass" style="padding: 20px; margin-bottom: 20px;">
+                <select id="db-select" class="input-custom"></select>
+                
+                <button class="input-custom" style="background: rgba(255,255,255,0.05); text-align: center; cursor: pointer;" onclick="toggleCustom()">+ Wpisz całkowicie własne</button>
+                
+                <div id="custom-wrap" style="display: none; padding-top: 10px;">
+                    <input type="text" id="custom-name" class="input-custom" placeholder="Własna nazwa...">
+                    <input type="number" id="custom-factor" class="input-custom" placeholder="Kalorie (na 100g lub 1 min)">
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="number" id="input-amount" class="input-custom" placeholder="Ilość (g / min)" style="margin-bottom:0; flex:1;">
+                    <button class="btn-action" id="btn-submit" onclick="addLogItem()" style="width: 60px; margin-bottom:0;">+</button>
+                </div>
+            </div>
+
+            <div id="task-list" class="task-list"></div>
+        </div>
+    </div>
+
+    <div class="tab-bar">
+        <div class="tab active" onclick="switchTab('trening', this)">Trening</div>
+        <div class="tab" onclick="switchTab('plan', this)">Plan</div>
+        <div class="tab" onclick="switchTab('raport', this)">Raport</div>
+    </div>
+
+    <script>
+        // BAZA DANYCH
+        const bazaTreningowa = {
+            "Bieganie (szybkie)": 11.4, "Bieganie (trucht)": 8.5, "Wyciskanie sztangi": 6.5, 
+            "Wznosy hantlami boczna": 5.0, "Przysiady / Martwy ciąg": 8.5, "Rower stacjonarny": 7.5, "Wioślarz": 9.0
+        };
+        const bazaZywieniowa = {
+            "Kurczak (pierś)": 1.65, "Ryż Basmati": 1.30, "Wołowina mielona": 2.50, 
+            "Jajko (1 szt)": 1.43, "Płatki owsiane": 3.70, "Odżywka białkowa": 3.90, "Banan": 0.89
+        };
+        const dniTygodnia = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+
+        // STAN APLIKACJI I LIMITY Z LOCAL STORAGE
+        let domyslneCele = { kroki: 10000, woda: 2.5, aktywnosc: 60, kalorie: 2000 };
+        let appState = JSON.parse(localStorage.getItem('fitProLiquidData')) || { kroki: 0, woda: 0, dziennik: {}, cele: domyslneCele };
+        
+        // Zabezpieczenie, jeśli ktoś miał starszą wersję zapisu bez celów
+        if (!appState.cele) appState.cele = domyslneCele;
+        
+        let currentDay = '', currentModule = '';
+
+        function saveState() {
+            localStorage.setItem('fitProLiquidData', JSON.stringify(appState));
+        }
+
+        // RESET
+        function resetToday() {
+            if(confirm("Czy na pewno chcesz wyzerować dzisiejsze kroki, wodę i logi? Limity zostaną zachowane.")) {
+                appState.kroki = 0;
+                appState.woda = 0;
+                appState.dziennik = {}; // Czyści całą historię diety i treningów
+                saveState();
+                updateDashboard();
+                alert("Zresetowano.");
+            }
+        }
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.sub-window').forEach(w => w.classList.remove('window-open'));
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            updateDashboard();
+        }
+
+        function initPlanList() {
+            const container = document.getElementById('days-list');
+            container.innerHTML = '';
+            dniTygodnia.forEach(dzien => {
+                container.innerHTML += `
+                    <div class="glass glass-interactive day-card" onclick="openOptions('${dzien}')">
+                        <span class="day-title">${dzien}</span>
+                        <span class="day-arrow">→</span>
+                    </div>`;
+            });
+            updateDashboard();
+            setupLongPresses();
+        }
+
+        // SYSTEM LONG PRESS DLA EDYCJI LIMITÓW
+        function addLongPress(elementId, onClickAction, onLongPressAction) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            let timer;
+            let isLongPress = false;
+
+            const startPress = (e) => { 
+                isLongPress = false; 
+                timer = setTimeout(() => { isLongPress = true; onLongPressAction(); }, 700); 
+            };
+            const endPress = (e) => { 
+                clearTimeout(timer); 
+                if(!isLongPress && onClickAction) onClickAction(); 
+            };
+            
+            el.addEventListener('touchstart', startPress, {passive: true});
+            el.addEventListener('touchend', endPress);
+            el.addEventListener('mousedown', startPress);
+            el.addEventListener('mouseup', endPress);
+            el.addEventListener('mouseleave', () => clearTimeout(timer));
+        }
+
+        function setupLongPresses() {
+            addLongPress('tile-steps', null, () => {
+                let cel = prompt("Podaj nowy dzienny limit kroków:", appState.cele.kroki);
+                if (cel !== null && !isNaN(cel) && cel > 0) {
+                    appState.cele.kroki = parseInt(cel);
+                    saveState(); updateDashboard();
+                }
+            });
+
+            addLongPress('tile-water', () => {
+                appState.woda += 0.25;
+                saveState(); updateDashboard();
+            }, () => {
+                let cel = prompt("Podaj nowy dzienny cel picia wody (L):", appState.cele.woda);
+                if (cel !== null && !isNaN(cel) && cel > 0) {
+                    appState.cele.woda = parseFloat(cel);
+                    saveState(); updateDashboard();
+                }
+            });
+
+            addLongPress('tile-activity', null, () => {
+                let cel = prompt("Podaj nowy cel minut aktywności:", appState.cele.aktywnosc);
+                if (cel !== null && !isNaN(cel) && cel > 0) {
+                    appState.cele.aktywnosc = parseInt(cel);
+                    saveState(); updateDashboard();
+                }
+            });
+
+            addLongPress('tile-calories', null, () => {
+                let cel = prompt("Podaj docelową ilość spożytych kalorii:", appState.cele.kalorie);
+                if (cel !== null && !isNaN(cel) && cel > 0) {
+                    appState.cele.kalorie = parseInt(cel);
+                    saveState(); updateDashboard();
+                }
+            });
+        }
+
+        function openOptions(dzien) {
+            currentDay = dzien;
+            document.getElementById('selected-day-title').innerText = dzien;
+            document.getElementById('window-options').classList.add('window-open');
+        }
+
+        function openModule(moduleType) {
+            currentModule = moduleType;
+            const titleEl = document.getElementById('module-title');
+            const selectEl = document.getElementById('db-select');
+            const btnSubmit = document.getElementById('btn-submit');
+            
+            selectEl.innerHTML = '';
+            document.getElementById('custom-wrap').style.display = 'none';
+
+            if (moduleType === 'trening') {
+                titleEl.innerText = 'Trening'; titleEl.style.color = 'var(--theme-pink)';
+                btnSubmit.style.background = 'var(--theme-pink)';
+                document.getElementById('input-amount').placeholder = "Czas (minuty)";
+                Object.keys(bazaTreningowa).forEach(k => selectEl.innerHTML += `<option value="${k}">${k}</option>`);
+            } else {
+                titleEl.innerText = 'Dieta'; titleEl.style.color = 'var(--theme-cyan)';
+                btnSubmit.style.background = 'var(--theme-cyan)';
+                document.getElementById('input-amount').placeholder = "Gramatura (g)";
+                Object.keys(bazaZywieniowa).forEach(k => selectEl.innerHTML += `<option value="${k}">${k}</option>`);
+            }
+
+            renderTasks();
+            document.getElementById('window-editor').classList.add('window-open');
+        }
+
+        function toggleCustom() {
+            const wrap = document.getElementById('custom-wrap');
+            wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function closeWindow(id) { document.getElementById(id).classList.remove('window-open'); updateDashboard(); }
+
+        function addLogItem() {
+            if (!appState.dziennik[currentDay]) appState.dziennik[currentDay] = { trening: [], dieta: [] };
+            
+            const amount = parseFloat(document.getElementById('input-amount').value);
+            if (!amount) return;
+
+            const isCustom = document.getElementById('custom-wrap').style.display === 'block';
+            let name, factor, kcal;
+
+            if (isCustom) {
+                name = document.getElementById('custom-name').value || 'Własny wpis';
+                factor = parseFloat(document.getElementById('custom-factor').value) || 0;
+                kcal = currentModule === 'dieta' ? (factor / 100) * amount : factor * amount;
+            } else {
+                name = document.getElementById('db-select').value;
+                factor = currentModule === 'dieta' ? bazaZywieniowa[name] : bazaTreningowa[name];
+                kcal = factor * amount;
+            }
+
+            appState.dziennik[currentDay][currentModule].push({ id: Date.now(), name, amount, kcal: Math.round(kcal) });
+            saveState();
+            
+            document.getElementById('input-amount').value = '';
+            renderTasks();
+            updateDashboard();
+        }
+
+        function renderTasks() {
+            const listEl = document.getElementById('task-list');
+            listEl.innerHTML = '';
+            
+            if(!appState.dziennik[currentDay] || !appState.dziennik[currentDay][currentModule] || appState.dziennik[currentDay][currentModule].length === 0) {
+                listEl.innerHTML = '<p style="color: rgba(255,255,255,0.3); text-align:center;">Brak wpisów.</p>';
+                return;
+            }
+
+            const colorAccent = currentModule === 'trening' ? 'var(--theme-pink)' : 'var(--theme-cyan)';
+            const unit = currentModule === 'trening' ? 'min' : 'g';
+
+            appState.dziennik[currentDay][currentModule].forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'task-item';
+                div.innerHTML = `
+                    <div class="task-text" style="color: ${colorAccent};">
+                        <span style="display:block; font-weight:500;">${item.name}</span>
+                        <span class="task-meta" style="color:white;">${item.amount}${unit} • ${item.kcal} kcal</span>
+                    </div>
+                    <button class="btn-delete" onclick="deleteLog(${item.id})">✕</button>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function deleteLog(id) {
+            appState.dziennik[currentDay][currentModule] = appState.dziennik[currentDay][currentModule].filter(i => i.id !== id);
+            saveState();
+            renderTasks();
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            let tB = 0, tE = 0, tM = 0;
+            dniTygodnia.forEach(d => {
+                if(appState.dziennik[d]) {
+                    if(appState.dziennik[d].trening) appState.dziennik[d].trening.forEach(x => { tB += x.kcal; tM += x.amount; });
+                    if(appState.dziennik[d].dieta) appState.dziennik[d].dieta.forEach(x => tE += x.kcal);
+                }
+            });
+
+            document.getElementById('dash-steps').innerText = appState.kroki;
+            document.getElementById('desc-steps').innerText = `Cel: ${appState.cele.kroki}`;
+            
+            document.getElementById('dash-water').innerText = appState.woda.toFixed(2) + " L";
+            document.getElementById('desc-water').innerText = `Cel: ${appState.cele.woda} L (Kliknij +)`;
+            
+            document.getElementById('dash-activity').innerText = tM + " min";
+            document.getElementById('desc-activity').innerText = `Cel: ${appState.cele.aktywnosc} min`;
+            
+            document.getElementById('dash-burned').innerText = tB;
+            document.getElementById('dash-eaten').innerText = tE;
+            document.getElementById('desc-calories').innerText = `Cel (Zjedzone): ${appState.cele.kalorie} kcal`;
+
+            document.getElementById('rap-burned').innerText = tB + " kcal";
+            document.getElementById('rap-eaten').innerText = tE + " kcal";
+            document.getElementById('rap-water').innerText = appState.woda.toFixed(2) + " L";
+            document.getElementById('rap-steps').innerText = appState.kroki;
+            document.getElementById('rap-cel-kroki').innerText = appState.cele.kroki;
+
+            // DYNAMICZNE KÓŁKA ZGODNIE Z LIMITAMI
+            const ringSteps = Math.max(0, 464 - (appState.kroki / appState.cele.kroki) * 464);
+            const ringWater = Math.max(0, 333 - (appState.woda / appState.cele.woda) * 333);
+            const ringAct = Math.max(0, 596 - (tM / appState.cele.aktywnosc) * 596);
+            
+            document.getElementById('ring-steps').style.strokeDashoffset = ringSteps;
+            document.getElementById('ring-water').style.strokeDashoffset = ringWater;
+            document.getElementById('ring-activity').style.strokeDashoffset = ringAct;
+        }
+
+        // AKCELEROMETR
+        let lastX, lastY, lastZ;
+        let stepThreshold = 12;
+        let lastStepTime = 0;
+
+        function startPedometer() {
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', (event) => {
+                    let acc = event.accelerationIncludingGravity;
+                    if (!acc.x) return;
+
+                    let deltaX = Math.abs(acc.x - lastX);
+                    let deltaY = Math.abs(acc.y - lastY);
+                    let deltaZ = Math.abs(acc.z - lastZ);
+
+                    if (lastX !== undefined) {
+                        let totalDelta = deltaX + deltaY + deltaZ;
+                        let currentTime = new Date().getTime();
+                        
+                        if (totalDelta > stepThreshold && (currentTime - lastStepTime) > 300) {
+                            appState.kroki++;
+                            saveState();
+                            updateDashboard();
+                            lastStepTime = currentTime;
+                        }
+                    }
+                    lastX = acc.x; lastY = acc.y; lastZ = acc.z;
+                });
+            }
+        }
+
+        document.addEventListener('click', function initSensor() {
+            if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                DeviceMotionEvent.requestPermission().then(state => {
+                    if (state === 'granted') startPedometer();
+                }).catch(console.error);
+            } else {
+                startPedometer();
+            }
+            document.removeEventListener('click', initSensor);
+        }, { once: true });
+
+        window.onload = initPlanList;
+    </script>
+</body>
+</html>
